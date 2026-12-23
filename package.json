@@ -1,0 +1,27 @@
+{
+  "name": "playlistr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sorts your Spotify Liked Songs or any playlist into a few genre playlists, right in your browser.",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build && node scripts/pack.mjs",
+    "check": "tsc --noEmit && vitest run",
+    "test": "vitest run",
+    "e2e": "python3 e2e/run.py"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "preact": "^11.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.10.0"
+  }
+}

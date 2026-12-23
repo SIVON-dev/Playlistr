@@ -1,15 +1,21 @@
 # Playlistr
 
-Chrome extension (Manifest V3, version 0.7.0) that sorts Spotify Liked Songs or a playlist into genre playlists and bulk follows or unfollows artists. It uses Spotify, ReccoBeats, Deezer, Last.fm and MusicBrainz.
+Browser extension (Manifest V3, version 1.0) that sorts Spotify Liked Songs or a playlist into genre playlists, keeps them updated and cleans up followed artists. TypeScript, Preact, Vite. Read `docs/ARCHITECTURE.md` before changing how something works.
 
 ## Important
 
-This folder holds only the **built extension**. `background.js` and `assets/*.js` are bundled output, and the original source isn't here. For anything beyond a small fix, ask Alex where the source is; changes made here are lost at the next build.
+- The source is in `src/`. `extension/` is **built output**, committed so people can load it from the repository: never edit it, run `npm run build`.
+- Git repository: SIVON-dev/Playlistr (**public**, branch `main`). Anything pushed there can be seen by anyone, so never commit keys or passwords. The Spotify Client ID in `src/config.ts` is public by design.
+- Keep `KEY` in `scripts/pack.mjs`: it fixes the extension ID, which Spotify's sign-in address depends on.
+- Spotify's developer policy limits what may be added (see "Spotify's rules that shaped this" in the architecture doc). One Client ID, API only, no other music services, no bulk following.
+- MusicBrainz tags may be used to measure accuracy, never in anything that ships.
 
-## Try it
+## Commands
 
-`chrome://extensions`, turn on Developer mode, Load unpacked, choose this folder. Reload the extension after each change.
+- `npm run build` type-checks, builds, and writes `extension/` and `packages/`
+- `npm test` unit tests, `npm run e2e` the click-through in Chromium against a stand-in Spotify
+- Try it: `chrome://extensions`, Developer mode, Load unpacked, choose `extension/`. Reload it there after each build.
 
-- Pages: `popup/index.html`, `options/index.html`. Service worker: `background.js`.
-- Keep `key` in `manifest.json`: it fixes the extension ID, which sign-in redirects can depend on.
-- Git repository: SIVON-dev/Playlistr (**public**, branch `main`). Anything pushed there can be seen by anyone, so never commit keys or passwords.
+## Style
+
+UI text is plain and short: say what happens, no em dashes, no marketing words. Amber is only for the next step and for guesses. Sorting code stays pure and deterministic.

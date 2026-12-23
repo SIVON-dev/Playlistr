@@ -1,0 +1,71 @@
+# Corrections made by hand after reading through the most-played artists (pack.py --review).
+# artist, album or single (empty = the artist in general), broad genre, sub-genre, second genre
+Michael Jackson		pop	Pop	soul
+Billie Eilish		pop	Art Pop	alt
+Nine Inch Nails		alt	Industrial & EBM	elec
+PinkPantheress		pop	Electropop	elec
+Joji		rnb	Alternative R&B	alt
+Justin Timberlake		pop	Pop	rnb
+Flo Rida		hip	Pop Rap	pop
+Simon & Garfunkel		folk	Folk Rock	rock
+Mark Ronson		pop	Pop	soul
+The Lumineers		folk	Indie Folk	alt
+Oliver Tree		alt	Alternative Rock	elec
+Leonard Cohen		folk	Singer-Songwriter	rock
+Tracy Chapman		folk	Singer-Songwriter	rock
+Jack Johnson		folk	Singer-Songwriter	rock
+Joni Mitchell		folk	Singer-Songwriter	rock
+Jim Croce		folk	Singer-Songwriter	rock
+Cat Stevens		folk	Singer-Songwriter	rock
+Yusuf / Cat Stevens		folk	Singer-Songwriter	rock
+James Taylor		folk	Singer-Songwriter	rock
+Blood Orange		rnb	Alternative R&B	alt
+Alanis Morissette		alt	Alternative Rock	rock
+C418		amb	Ambient	ost
+Akira Yamaoka		ost	Video Game Music	amb
+坂本龍一		clas	Modern Classical	elec
+Ryuichi Sakamoto		clas	Modern Classical	elec
+Fleetwood Mac		rock	Soft Rock	pop
+Tyler, The Creator		hip	Alternative Hip-Hop	rnb
+Sublime		reg	Reggae Rock	punk
+Reel Big Fish		punk	Ska Punk	reg
+underscores		elec	Hyperpop	pop
+Stromae		pop	Electropop	elec
+Pet Shop Boys		pop	Synth-Pop	elec
+Taio Cruz		pop	Electropop	elec
+will.i.am		pop	Electropop	hip
+grandson		alt	Alternative Rock	rock
+George Ezra		pop	Folk Pop	folk
+XG		kpop	K-Pop	rnb
+The Pussycat Dolls		pop	Pop	rnb
+Lizzo		pop	Pop	soul
+JADE		pop	Electropop	elec
+John Newman		pop	Pop	soul
+Scissor Sisters		pop	Disco	elec
+Azealia Banks		hip	Hip House	elec
+Tom Misch		soul	Neo Soul	jazz
+Rockwell		pop	Synth-Pop	soul
+ミラクルミュージカル		alt	Art Pop	elec
+Miracle Musical		alt	Art Pop	elec
+Jeremih		rnb	R&B	hip
+MØ		pop	Electropop	elec
+Olly Alexander		pop	Synth-Pop	elec
+Rhye		rnb	Alternative R&B	elec
+Kelela		rnb	Alternative R&B	elec
+Shotgun Willy		hip	Comedy Hip-Hop	talk
+Kae Tempest		hip	Alternative Hip-Hop	talk
+The Chipmunks		kids	Kids	
+The Backyardigans		kids	Kids	
+Alvin and the Chipmunks		kids	Kids	
+3OH!3		pop	Electropop	elec
+Jelly Roll		cty	Country	hip
+Beyoncé	COWBOY CARTER	cty	Country	
+Childish Gambino	"Awaken, My Love!"	soul	Funk	
+Taylor Swift	Taylor Swift	cty	Country Pop	
+Taylor Swift	Fearless	cty	Country Pop	
+Taylor Swift	folklore	folk	Indie Folk	
+Taylor Swift	evermore	folk	Indie Folk	
+Lady Gaga	Harlequin	jazz	Vocal Jazz	
+Kid Cudi	Speedin' Bullet 2 Heaven	alt	Alternative Rock	
+Daft Punk	TRON: Legacy	ost	Soundtrack	
+Dolly Parton	Rockstar	rock	Classic Rock	

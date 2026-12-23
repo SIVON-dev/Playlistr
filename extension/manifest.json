@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Playlistr: sort liked songs by genre",
+  "short_name": "Playlistr",
+  "version": "1.0.0",
+  "description": "Files your Spotify Liked Songs or any playlist into a few genre playlists. Look them over, fix what you like, then create them.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Playlistr",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "permissions": [
+    "identity",
+    "storage",
+    "unlimitedStorage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://api.spotify.com/*"
+  ],
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAof6tx9lcjp/146WWMA8/w0aRaOWgMkmruxnpsVFAMTXYDX5JCIRlAPsLqGwLK9MnudbN1vAgnniz8KptVWB1AkmqAgJjtb7/+rVRQwgTnWc9i/8yKkGxLySRy+qEgdXfmVnIlMCgcJeJ9pgYngHhSueFz+41SSkRK30f/rG0uX5lAa5/hEQSO66HdUgtYWpcCPJCXGlGUOwTxyU9hg30scFhBlCmSdUK1ep4i0gXEl3zHc30QM5nBFxN/DjnZ60Q6Ax5hcjWR2Ki1xxy3KRwWQP+LX9WsxRkKkWGZAga+MaUVLD3JN1RqRsP9SuL4SPCVBL3ciSadoPrZiljnmEWUQIDAQAB"
+}
