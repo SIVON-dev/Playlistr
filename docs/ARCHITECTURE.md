@@ -51,7 +51,7 @@ Settling borderline artists by the rest of a person's library was tried and made
 From the developer policy in force for existing apps from 7 January 2027. Keep to them when adding features:
 
 - No reading pages of the Spotify site or app, only the API.
-- No analysing Spotify's content or feeding it to AI models. Genres come from other sources, and songs never leave the browser.
+- No analysing Spotify's content or feeding it to AI models. Genres come from other sources, and songs go nowhere but back to Spotify.
 - No mixing in audio or content from other music services.
 - Nothing that raises follower counts by itself. Clean up only unfollows.
 - Credit Spotify with its logo and link songs back to it. `src/app/brand/spotify.svg` is the place for the logo file from Spotify's brand page; until it is there, a text credit shows.
