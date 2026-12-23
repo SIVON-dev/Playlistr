@@ -5,7 +5,7 @@ import { languageName } from '@/engine/language';
 import type { Song } from '@/engine/plan';
 import type { Why } from '@/types';
 import { giveOwnPlaylist, leaveOut, placeArtist, undo } from '../actions';
-import { count } from '../parts/bits';
+import { count, Explicit, SongLink } from '../parts/bits';
 import { get, set, useApp } from '../store';
 
 interface Case {
@@ -143,13 +143,7 @@ export function Check() {
           <li key={s.track.id}>
             {s.track.album.img ? <img src={s.track.album.img} alt="" width="56" height="56" /> : <span class="cover big" />}
             <span>
-              {s.track.uri ? (
-                <a href={`https://open.spotify.com/track/${s.track.id}`} target="_blank" rel="noreferrer">
-                  {s.track.name}
-                </a>
-              ) : (
-                s.track.name
-              )}
+              <SongLink track={s.track} /> <Explicit track={s.track} />
               <span class="dim">{s.track.album.name}</span>
             </span>
           </li>

@@ -1846,7 +1846,8 @@ function toTrack(row) {
 			...img ? { img } : {}
 		},
 		ms: t.duration_ms,
-		...row.added_at ? { added: row.added_at } : {}
+		...row.added_at ? { added: row.added_at } : {},
+		...t.explicit ? { explicit: true } : {}
 	};
 }
 function gather(rows) {

@@ -187,9 +187,9 @@ function Artists() {
                 <label class="pick">
                   <input type="checkbox" checked={picked.has(a.id)} aria-label={`Select ${a.name}`} onChange={() => toggle(a.id)} />
                 </label>
-                {a.img ? <img class="cover round" src={a.img} alt="" width="40" height="40" loading="lazy" /> : <span class="cover round" />}
+                {a.img ? <img class="cover" src={a.img} alt="" width="40" height="40" loading="lazy" /> : <span class="cover" />}
                 <span class="title">
-                  <a href={`https://open.spotify.com/artist/${a.id}`} target="_blank" rel="noreferrer" title="Open in Spotify">
+                  <a href={`https://open.spotify.com/artist/${a.id}`} target="_blank" rel="noreferrer" title={`${a.name}\nOpen Spotify`}>
                     {a.name}
                   </a>
                 </span>

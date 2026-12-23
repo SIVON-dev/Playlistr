@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { LINKS } from '@/config';
 import { connect, go, start } from './actions';
-import { Mark } from './parts/bits';
+import { hasLogo, Mark, SpotifyCredit } from './parts/bits';
 import { Board } from './screens/Board';
 import { Check } from './screens/Check';
 import { CleanUp } from './screens/CleanUp';
@@ -60,7 +60,14 @@ export function App() {
         )}
       </main>
       <footer class="site">
-        <SpotifyCredit />
+        <p>
+          Songs, covers and playlists are supplied by{' '}
+          <a href="https://open.spotify.com" target="_blank" rel="noreferrer">
+            Spotify
+          </a>
+          .
+        </p>
+        {hasLogo && <SpotifyCredit text="Spotify" />}
       </footer>
       <div class="toasts" role="status" aria-live="polite">
         {toast && (
@@ -108,15 +115,5 @@ function Trouble() {
         Dismiss
       </button>
     </div>
-  );
-}
-
-/** Spotify asks apps to credit it with its own logo. Drop the file from its brand page in src/app/brand/spotify.svg. */
-const logo = Object.values(import.meta.glob<string>('./brand/spotify.svg', { eager: true, query: '?url', import: 'default' }))[0];
-function SpotifyCredit() {
-  return (
-    <p>
-      Songs, covers and playlists are supplied by {logo ? <img src={logo} alt="Spotify" height="21" width="70" /> : <a href="https://open.spotify.com" target="_blank" rel="noreferrer">Spotify</a>}
-    </p>
   );
 }

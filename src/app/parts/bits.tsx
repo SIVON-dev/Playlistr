@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LINKS } from '@/config';
+import type { Track } from '@/types';
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
@@ -15,6 +16,46 @@ export function Mark() {
     </svg>
   );
 }
+
+/** A song's name: links back to Spotify and shows in full on hover, for when it's cut off. */
+export const SongLink = ({ track: t }: { track: Track }) =>
+  t.uri ? (
+    <a href={`https://open.spotify.com/track/${t.id}`} target="_blank" rel="noreferrer" title={`${t.name}\nListen on Spotify`} draggable={false}>
+      {t.name}
+    </a>
+  ) : (
+    <span title={t.name}>{t.name}</span>
+  );
+
+export const Explicit = ({ track }: { track: Track }) =>
+  track.explicit ? (
+    <span class="explicit" role="img" aria-label="explicit">
+      E
+    </span>
+  ) : null;
+
+/**
+ * Spotify's guidelines ask for its own logo next to what it supplies: black on light, white on dark, at least 70 pixels
+ * wide, never inside a sentence. Both files come from the "Full Logo" download on its design page. Until they are in
+ * src/app/brand/, the credit is plain text.
+ */
+const logos = import.meta.glob<string>('../brand/Full_Logo_{Black,White}_RGB.svg', { eager: true, query: '?url', import: 'default' });
+const onLight = logos['../brand/Full_Logo_Black_RGB.svg'];
+const onDark = logos['../brand/Full_Logo_White_RGB.svg'];
+export const hasLogo = !!onLight && !!onDark;
+
+export const SpotifyCredit = ({ text }: { text: string }) => (
+  <a class={hasLogo ? 'credit logo' : 'credit'} href="https://open.spotify.com" target="_blank" rel="noreferrer" title="Open Spotify">
+    {hasLogo ? (
+      <>
+        <img class="onlight" src={onLight} alt="Spotify" width="80" height="22" />
+        <img class="ondark" src={onDark} alt="Spotify" width="80" height="22" />
+      </>
+    ) : (
+      text
+    )}
+  </a>
+);
 
 /** Spotify's rules: people accept the terms and see the privacy policy before they connect. Goes under every first Connect button. */
 export const Agreement = () => (

@@ -5,7 +5,7 @@ import type { Song } from '@/engine/plan';
 import type { Playlist } from '@/types';
 import { move } from '../actions';
 import { get, set, useApp } from '../store';
-import { useRows } from './bits';
+import { Explicit, SongLink, useRows } from './bits';
 
 const ROW = 56;
 
@@ -126,19 +126,18 @@ function Row({ song, index, selected, unsure, home, playlists, current, leftOut,
       <div class="who">
         <span class="titleline">
           <span class="title">
-            {t.uri ? (
-              <a href={`https://open.spotify.com/track/${t.id}`} target="_blank" rel="noreferrer" title="Open in Spotify" draggable={false}>
-                {t.name}
-              </a>
-            ) : (
-              t.name
-            )}
+            <SongLink track={t} />
           </span>
+          <Explicit track={t} />
           {unsure && <span class="guess">guess</span>}
         </span>
-        <span class="artist">{artists}</span>
+        <span class="artist" title={artists}>
+          {artists}
+        </span>
       </div>
-      <span class="album">{home ? home.name : t.album.name}</span>
+      <span class="album" title={home ? home.name : t.album.name}>
+        {home ? home.name : t.album.name}
+      </span>
       <span class="style">{[lang, style].filter(Boolean).join(' ')}</span>
       <MoveTo label={`Move ${t.name}`} playlists={playlists} current={leftOut ? undefined : current} leaveOut={!leftOut} onMove={(key) => move([t.id], key)} />
     </div>

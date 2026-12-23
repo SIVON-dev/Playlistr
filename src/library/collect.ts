@@ -14,6 +14,7 @@ interface ApiTrack {
   name: string;
   duration_ms: number;
   is_local?: boolean;
+  explicit?: boolean;
   artists: { id: string | null; name: string }[];
   album?: { id: string | null; name: string; release_date?: string; images?: ApiImage[] };
 }
@@ -65,6 +66,7 @@ export function toTrack(row: ApiItem): Track | null {
     album: { id: t.album?.id ?? '', name: t.album?.name ?? '', ...(year > 1000 ? { year } : {}), ...(img ? { img } : {}) },
     ms: t.duration_ms,
     ...(row.added_at ? { added: row.added_at } : {}),
+    ...(t.explicit ? { explicit: true as const } : {}),
   };
 }
 

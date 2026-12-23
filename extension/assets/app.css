@@ -36,6 +36,8 @@
   --spine-3: #959ca9;
   --spine-4: #c8ccd4;
   --gut: clamp(16px, 3.4vw, 48px);
+  --on-light: block;
+  --on-dark: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -53,6 +55,8 @@
     --spine-2: #6d7280;
     --spine-3: #808594;
     --spine-4: #4d515c;
+    --on-light: none;
+    --on-dark: block;
   }
 }
 :root[data-theme='dark'] {
@@ -70,6 +74,8 @@
   --spine-2: #6d7280;
   --spine-3: #808594;
   --spine-4: #4d515c;
+  --on-light: none;
+  --on-dark: block;
 }
 
 *,
@@ -376,14 +382,35 @@ nav button[aria-current='page'] {
   border-bottom-color: var(--ink);
 }
 footer.site {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
   padding: 30px var(--gut) 26px;
   color: var(--dim);
   font-size: 14px;
 }
-footer.site p {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+/* Spotify's credit. Around its logo stays free what its guidelines ask for: half the height of the icon. */
+.credit {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 14px;
+}
+.credit.logo {
+  margin: 11px 11px 11px auto;
+}
+footer.site .credit.logo {
+  margin-left: 11px;
+}
+.credit img {
+  width: 80px;
+  height: 22px;
+}
+.credit .onlight {
+  display: var(--on-light);
+}
+.credit .ondark {
+  display: var(--on-dark);
 }
 .trouble,
 .draft {
@@ -666,12 +693,10 @@ footer.site p {
   display: block;
   width: 40px;
   height: 40px;
-  border-radius: 3px;
+  /* Spotify's rules for covers: whole, with corners of 4 pixels, nothing on top. */
+  border-radius: 4px;
   background: var(--rail);
-  object-fit: cover;
-}
-.cover.round {
-  border-radius: 50%;
+  object-fit: contain;
 }
 .cover.big {
   width: 48px;
@@ -710,6 +735,19 @@ footer.site p {
 .style {
   color: var(--dim);
   font-size: 14px;
+}
+.explicit {
+  flex: none;
+  display: inline-block;
+  width: 15px;
+  border-radius: 2px;
+  background: var(--dim);
+  color: var(--wall);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  vertical-align: 1px;
 }
 .guess {
   flex: none;
@@ -803,36 +841,53 @@ footer.site p {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 4px 14px;
 }
-.tiles button {
+.tiles li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 13px;
-  width: 100%;
   min-height: 64px;
   padding: 8px;
-  border: 0;
   border-radius: 6px;
-  background: none;
-  text-align: left;
-  line-height: 1.3;
 }
-.tiles button:hover {
+.tiles li:hover {
   background: var(--board);
 }
-.tiles img {
-  border-radius: 3px;
-  object-fit: cover;
+.tiles li:has(button:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
 }
-.tiles .dim {
-  display: block;
-  font-size: 14px;
-}
-.tilename {
+.tiles button {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
   font-weight: 580;
+  text-align: left;
+  line-height: 1.3;
+}
+/* The whole tile is the button. */
+.tiles button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.tiles .dim {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  font-size: 14px;
+}
+.tiles a {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  line-height: 24px;
 }
 .bylink {
   margin-top: 28px;
@@ -956,7 +1011,7 @@ progress::-moz-progress-bar {
 .covers .cover {
   width: 56px;
   height: 56px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 .covers .dim {
   display: block;

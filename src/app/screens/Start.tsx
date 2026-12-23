@@ -125,16 +125,20 @@ function Choose({ onFile }: { onFile: () => void }) {
           <ul class="tiles">
             {shown.map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => void sortPlaylist(p)}>
-                  {p.img ? <img src={p.img} alt="" width="48" height="48" loading="lazy" /> : <span class="cover big" />}
-                  <span>
-                    <span class="tilename">{p.name}</span>
-                    <span class="dim">
-                      {count(p.total, 'song')}
-                      {!p.mine && p.owner ? `, by ${p.owner}` : ''}
-                    </span>
-                  </span>
-                </button>
+                {p.img ? <img class="cover big" src={p.img} alt="" width="48" height="48" loading="lazy" /> : <span class="cover big" />}
+                <div class="who">
+                  {/* The button covers the whole tile, except for the link below it. */}
+                  <button type="button" title={p.name} onClick={() => void sortPlaylist(p)}>
+                    {p.name}
+                  </button>
+                  <p class="dim">
+                    {count(p.total, 'song')}
+                    {!p.mine && p.owner ? `, by ${p.owner}` : ''}{' '}
+                    <a href={`https://open.spotify.com/playlist/${p.id}`} target="_blank" rel="noreferrer">
+                      Open Spotify<span class="sr">: {p.name}</span>
+                    </a>
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

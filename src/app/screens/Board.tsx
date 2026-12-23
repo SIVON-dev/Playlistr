@@ -3,7 +3,7 @@ import { bestSplits, splitOptions } from '@/engine/split';
 import { nameKey } from '@/atlas/keys';
 import type { Playlist } from '@/types';
 import { create, looksRight, merge, move, newPlaylist, redo, removePlaylist, rename, resort, splitOff, startOver, undo } from '../actions';
-import { count, Modal } from '../parts/bits';
+import { count, Modal, SpotifyCredit } from '../parts/bits';
 import { Shelf } from '../parts/Shelf';
 import { dropOn, MoveTo, SongList } from '../parts/SongList';
 import { set, useApp } from '../store';
@@ -74,6 +74,7 @@ export function Board() {
           <>
             <div class="listhead">
               <h2>{count(found.ids.length, 'match', 'matches')}</h2>
+              <Credit />
               <Search />
             </div>
             {found.ids.length ? <SongList ids={found.ids} playlists={plan.playlists} unsure={unsure} homeOf={found.home} /> : <p class="empty">No song or artist here is called “{query}”.</p>}
@@ -83,6 +84,7 @@ export function Board() {
             <div class="listhead">
               <h2>Left out</h2>
               <span class="dim">{count(plan.leftOut.length, 'song')} that won't go in any playlist</span>
+              <Credit />
               <Search />
             </div>
             <SongList ids={plan.leftOut} playlists={plan.playlists} unsure={unsure} leftOut />
@@ -147,6 +149,12 @@ function Guesses({ n, leftOut, open }: { n: number; leftOut: number; open: strin
   );
 }
 
+/** Credits Spotify right above the songs. Songs from a file didn't come from there. */
+function Credit() {
+  const fromSpotify = useApp((s) => s.source?.kind !== 'file');
+  return fromSpotify ? <SpotifyCredit text="Songs from Spotify" /> : null;
+}
+
 function Search() {
   const query = useApp((s) => s.query);
   return (
@@ -159,6 +167,7 @@ function Search() {
 
 function OnePlaylist({ playlist: p, all, unsure }: { playlist: Playlist; all: Playlist[]; unsure: Set<string> }) {
   const songs = useApp((s) => s.songs);
+  const credit = useApp((s) => s.source?.kind !== 'file');
   const [more, setMore] = useState(false);
   const list = useMemo(() => p.songs.map((id) => songs.get(id)!), [p.songs, songs]);
   const groups = useMemo(() => splitOptions(list, p), [list, p.name, p.rules]);
@@ -195,9 +204,9 @@ function OnePlaylist({ playlist: p, all, unsure }: { playlist: Playlist; all: Pl
         </button>
         <Search />
       </div>
-      {best.length > 0 && (
+      {(best.length > 0 || credit) && (
         <div class="splits">
-          <span class="dim">Split off</span>
+          {best.length > 0 && <span class="dim">Split off</span>}
           {best.map((o) => (
             <button type="button" class="chip" key={o.label} onClick={() => splitOff(o)}>
               {o.label} <span class="n">{o.ids.length}</span>
@@ -208,6 +217,7 @@ function OnePlaylist({ playlist: p, all, unsure }: { playlist: Playlist; all: Pl
               {total - best.length} more
             </button>
           )}
+          <Credit />
         </div>
       )}
       {ids.length ? <SongList ids={ids} playlists={all} unsure={unsure} /> : <p class="empty">Drag songs onto this playlist's tab, or use Move to on any song.</p>}

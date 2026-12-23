@@ -1500,6 +1500,53 @@ function Mark() {
 		]
 	});
 }
+/** A song's name: links back to Spotify and shows in full on hover, for when it's cut off. */
+var SongLink = ({ track: t }) => t.uri ? /* @__PURE__ */ a("a", {
+	href: `https://open.spotify.com/track/${t.id}`,
+	target: "_blank",
+	rel: "noreferrer",
+	title: `${t.name}\nListen on Spotify`,
+	draggable: false,
+	children: t.name
+}) : /* @__PURE__ */ a("span", {
+	title: t.name,
+	children: t.name
+});
+var Explicit = ({ track }) => track.explicit ? /* @__PURE__ */ a("span", {
+	class: "explicit",
+	role: "img",
+	"aria-label": "explicit",
+	children: "E"
+}) : null;
+/**
+* Spotify's guidelines ask for its own logo next to what it supplies: black on light, white on dark, at least 70 pixels
+* wide, never inside a sentence. Both files come from the "Full Logo" download on its design page. Until they are in
+* src/app/brand/, the credit is plain text.
+*/
+var logos = /* #__PURE__ */ Object.assign({});
+var onLight = logos["../brand/Full_Logo_Black_RGB.svg"];
+var onDark = logos["../brand/Full_Logo_White_RGB.svg"];
+var hasLogo = !!onLight && !!onDark;
+var SpotifyCredit = ({ text }) => /* @__PURE__ */ a("a", {
+	class: hasLogo ? "credit logo" : "credit",
+	href: "https://open.spotify.com",
+	target: "_blank",
+	rel: "noreferrer",
+	title: "Open Spotify",
+	children: hasLogo ? /* @__PURE__ */ a($, { children: [/* @__PURE__ */ a("img", {
+		class: "onlight",
+		src: onLight,
+		alt: "Spotify",
+		width: "80",
+		height: "22"
+	}), /* @__PURE__ */ a("img", {
+		class: "ondark",
+		src: onDark,
+		alt: "Spotify",
+		width: "80",
+		height: "22"
+	})] }) : text
+});
 /** Spotify's rules: people accept the terms and see the privacy policy before they connect. Goes under every first Connect button. */
 var Agreement = () => /* @__PURE__ */ a("p", {
 	class: "hint",
@@ -2048,27 +2095,26 @@ function Row({ song, index, selected, unsure, home, playlists, current, leftOut,
 				class: "who",
 				children: [/* @__PURE__ */ a("span", {
 					class: "titleline",
-					children: [/* @__PURE__ */ a("span", {
-						class: "title",
-						children: t.uri ? /* @__PURE__ */ a("a", {
-							href: `https://open.spotify.com/track/${t.id}`,
-							target: "_blank",
-							rel: "noreferrer",
-							title: "Open in Spotify",
-							draggable: false,
-							children: t.name
-						}) : t.name
-					}), unsure && /* @__PURE__ */ a("span", {
-						class: "guess",
-						children: "guess"
-					})]
+					children: [
+						/* @__PURE__ */ a("span", {
+							class: "title",
+							children: /* @__PURE__ */ a(SongLink, { track: t })
+						}),
+						/* @__PURE__ */ a(Explicit, { track: t }),
+						unsure && /* @__PURE__ */ a("span", {
+							class: "guess",
+							children: "guess"
+						})
+					]
 				}), /* @__PURE__ */ a("span", {
 					class: "artist",
+					title: artists,
 					children: artists
 				})]
 			}),
 			/* @__PURE__ */ a("span", {
 				class: "album",
+				title: home ? home.name : t.album.name,
 				children: home ? home.name : t.album.name
 			}),
 			/* @__PURE__ */ a("span", {
@@ -2194,7 +2240,11 @@ function Board() {
 			"aria-label": "Songs",
 			children: found ? /* @__PURE__ */ a($, { children: [/* @__PURE__ */ a("div", {
 				class: "listhead",
-				children: [/* @__PURE__ */ a("h2", { children: count(found.ids.length, "match", "matches") }), /* @__PURE__ */ a(Search, {})]
+				children: [
+					/* @__PURE__ */ a("h2", { children: count(found.ids.length, "match", "matches") }),
+					/* @__PURE__ */ a(Credit, {}),
+					/* @__PURE__ */ a(Search, {})
+				]
 			}), found.ids.length ? /* @__PURE__ */ a(SongList, {
 				ids: found.ids,
 				playlists: plan.playlists,
@@ -2215,6 +2265,7 @@ function Board() {
 						class: "dim",
 						children: [count(plan.leftOut.length, "song"), " that won't go in any playlist"]
 					}),
+					/* @__PURE__ */ a(Credit, {}),
 					/* @__PURE__ */ a(Search, {})
 				]
 			}), /* @__PURE__ */ a(SongList, {
@@ -2306,6 +2357,10 @@ function Guesses({ n, leftOut, open }) {
 		})]
 	});
 }
+/** Credits Spotify right above the songs. Songs from a file didn't come from there. */
+function Credit() {
+	return useApp((s) => s.source?.kind !== "file") ? /* @__PURE__ */ a(SpotifyCredit, { text: "Songs from Spotify" }) : null;
+}
 function Search() {
 	const query = useApp((s) => s.query);
 	return /* @__PURE__ */ a("label", {
@@ -2326,6 +2381,7 @@ function Search() {
 }
 function OnePlaylist({ playlist: p, all, unsure }) {
 	const songs = useApp((s) => s.songs);
+	const credit = useApp((s) => s.source?.kind !== "file");
 	const [more, setMore] = s(false);
 	const list = A(() => p.songs.map((id) => songs.get(id)), [p.songs, songs]);
 	const groups = A(() => splitOptions(list, p), [
@@ -2371,10 +2427,10 @@ function OnePlaylist({ playlist: p, all, unsure }) {
 				/* @__PURE__ */ a(Search, {})
 			]
 		}),
-		best.length > 0 && /* @__PURE__ */ a("div", {
+		(best.length > 0 || credit) && /* @__PURE__ */ a("div", {
 			class: "splits",
 			children: [
-				/* @__PURE__ */ a("span", {
+				best.length > 0 && /* @__PURE__ */ a("span", {
 					class: "dim",
 					children: "Split off"
 				}),
@@ -2396,7 +2452,8 @@ function OnePlaylist({ playlist: p, all, unsure }) {
 					class: "chip quiet",
 					onClick: () => setMore(true),
 					children: [total - best.length, " more"]
-				})
+				}),
+				/* @__PURE__ */ a(Credit, {})
 			]
 		}),
 		ids.length ? /* @__PURE__ */ a(SongList, {
@@ -2693,15 +2750,15 @@ function Check() {
 					alt: "",
 					width: "56",
 					height: "56"
-				}) : /* @__PURE__ */ a("span", { class: "cover big" }), /* @__PURE__ */ a("span", { children: [s.track.uri ? /* @__PURE__ */ a("a", {
-					href: `https://open.spotify.com/track/${s.track.id}`,
-					target: "_blank",
-					rel: "noreferrer",
-					children: s.track.name
-				}) : s.track.name, /* @__PURE__ */ a("span", {
-					class: "dim",
-					children: s.track.album.name
-				})] })] }, s.track.id)), now.songs.length > 5 && /* @__PURE__ */ a("li", {
+				}) : /* @__PURE__ */ a("span", { class: "cover big" }), /* @__PURE__ */ a("span", { children: [
+					/* @__PURE__ */ a(SongLink, { track: s.track }),
+					" ",
+					/* @__PURE__ */ a(Explicit, { track: s.track }),
+					/* @__PURE__ */ a("span", {
+						class: "dim",
+						children: s.track.album.name
+					})
+				] })] }, s.track.id)), now.songs.length > 5 && /* @__PURE__ */ a("li", {
 					class: "dim",
 					children: ["and ", count(now.songs.length - 5, "more song")]
 				})]
@@ -3014,20 +3071,20 @@ function Artists() {
 							})
 						}),
 						a$3.img ? /* @__PURE__ */ a("img", {
-							class: "cover round",
+							class: "cover",
 							src: a$3.img,
 							alt: "",
 							width: "40",
 							height: "40",
 							loading: "lazy"
-						}) : /* @__PURE__ */ a("span", { class: "cover round" }),
+						}) : /* @__PURE__ */ a("span", { class: "cover" }),
 						/* @__PURE__ */ a("span", {
 							class: "title",
 							children: /* @__PURE__ */ a("a", {
 								href: `https://open.spotify.com/artist/${a$3.id}`,
 								target: "_blank",
 								rel: "noreferrer",
-								title: "Open in Spotify",
+								title: `${a$3.name}\nOpen Spotify`,
 								children: a$3.name
 							})
 						}),
@@ -3612,23 +3669,38 @@ function Choose({ onFile }) {
 				children: "Loading your playlists"
 			}) : shown.length ? /* @__PURE__ */ a("ul", {
 				class: "tiles",
-				children: shown.map((p) => /* @__PURE__ */ a("li", { children: /* @__PURE__ */ a("button", {
-					type: "button",
-					onClick: () => void sortPlaylist(p),
-					children: [p.img ? /* @__PURE__ */ a("img", {
-						src: p.img,
-						alt: "",
-						width: "48",
-						height: "48",
-						loading: "lazy"
-					}) : /* @__PURE__ */ a("span", { class: "cover big" }), /* @__PURE__ */ a("span", { children: [/* @__PURE__ */ a("span", {
-						class: "tilename",
+				children: shown.map((p) => /* @__PURE__ */ a("li", { children: [p.img ? /* @__PURE__ */ a("img", {
+					class: "cover big",
+					src: p.img,
+					alt: "",
+					width: "48",
+					height: "48",
+					loading: "lazy"
+				}) : /* @__PURE__ */ a("span", { class: "cover big" }), /* @__PURE__ */ a("div", {
+					class: "who",
+					children: [/* @__PURE__ */ a("button", {
+						type: "button",
+						title: p.name,
+						onClick: () => void sortPlaylist(p),
 						children: p.name
-					}), /* @__PURE__ */ a("span", {
+					}), /* @__PURE__ */ a("p", {
 						class: "dim",
-						children: [count(p.total, "song"), !p.mine && p.owner ? `, by ${p.owner}` : ""]
-					})] })]
-				}) }, p.id))
+						children: [
+							count(p.total, "song"),
+							!p.mine && p.owner ? `, by ${p.owner}` : "",
+							" ",
+							/* @__PURE__ */ a("a", {
+								href: `https://open.spotify.com/playlist/${p.id}`,
+								target: "_blank",
+								rel: "noreferrer",
+								children: ["Open Spotify", /* @__PURE__ */ a("span", {
+									class: "sr",
+									children: [": ", p.name]
+								})]
+							})
+						]
+					})]
+				})] }, p.id))
 			}) : /* @__PURE__ */ a("p", {
 				class: "dim",
 				children: q ? `No playlist is called “${q}”.` : "You don't have any playlists with songs yet."
@@ -3873,6 +3945,15 @@ function Setup({ setup }) {
 		]
 	});
 }
+var SongNames = ({ songs }) => /* @__PURE__ */ a($, { children: songs.map((s, i) => /* @__PURE__ */ a("span", { children: [
+	i ? ", " : "",
+	/* @__PURE__ */ a(SongLink, { track: s.track }),
+	" ",
+	/* @__PURE__ */ a(Explicit, { track: s.track }),
+	" (",
+	s.track.artists[0].name,
+	")"
+] }, s.track.id)) });
 function Found({ found }) {
 	const total = found.placed.reduce((n, p) => n + p.songs.length, 0);
 	return /* @__PURE__ */ a("div", {
@@ -3886,7 +3967,7 @@ function Found({ found }) {
 					children: p.name
 				}), /* @__PURE__ */ a("span", {
 					class: "dim",
-					children: p.songs.map((s) => `${s.track.name} (${s.track.artists[0].name})`).join(", ")
+					children: /* @__PURE__ */ a(SongNames, { songs: p.songs })
 				})]
 			}, p.key)),
 			found.homeless.length > 0 && /* @__PURE__ */ a("p", {
@@ -3896,7 +3977,7 @@ function Found({ found }) {
 					" ",
 					found.homeless.length === 1 ? "doesn't" : "don't",
 					" fit any of these playlists and will be skipped: ",
-					found.homeless.map((s) => `${s.track.name} (${s.track.artists[0].name})`).join(", ")
+					/* @__PURE__ */ a(SongNames, { songs: found.homeless })
 				]
 			}),
 			found.gone.length > 0 && /* @__PURE__ */ a("p", {
@@ -3978,7 +4059,17 @@ function App() {
 		}[stage]] }),
 		/* @__PURE__ */ a("footer", {
 			class: "site",
-			children: /* @__PURE__ */ a(SpotifyCredit, {})
+			children: [/* @__PURE__ */ a("p", { children: [
+				"Songs, covers and playlists are supplied by",
+				" ",
+				/* @__PURE__ */ a("a", {
+					href: "https://open.spotify.com",
+					target: "_blank",
+					rel: "noreferrer",
+					children: "Spotify"
+				}),
+				"."
+			] }), hasLogo && /* @__PURE__ */ a(SpotifyCredit, { text: "Spotify" })]
 		}),
 		/* @__PURE__ */ a("div", {
 			class: "toasts",
@@ -4032,21 +4123,6 @@ function Trouble() {
 			})
 		]
 	});
-}
-/** Spotify asks apps to credit it with its own logo. Drop the file from its brand page in src/app/brand/spotify.svg. */
-var logo = Object.values([])[0];
-function SpotifyCredit() {
-	return /* @__PURE__ */ a("p", { children: ["Songs, covers and playlists are supplied by ", logo ? /* @__PURE__ */ a("img", {
-		src: logo,
-		alt: "Spotify",
-		height: "21",
-		width: "70"
-	}) : /* @__PURE__ */ a("a", {
-		href: "https://open.spotify.com",
-		target: "_blank",
-		rel: "noreferrer",
-		children: "Spotify"
-	})] });
 }
 // src/app/main.tsx
 J(/* @__PURE__ */ a(App, {}), document.getElementById("app"));

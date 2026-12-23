@@ -15,6 +15,8 @@ export interface Track {
   ms: number;
   /** When it was liked or added, ISO date. */
   added?: string;
+  /** Spotify marks it as explicit, so Playlistr shows the mark too. */
+  explicit?: true;
 }
 
 /** What told us a song's genre, best first. */

@@ -147,3 +147,18 @@ describe('reading what Spotify sends', () => {
     for (const s of ['hello', 'https://open.spotify.com/album/37i9dQZF1DXcBWIGoYBM5M', '']) expect(parsePlaylistLink(s)).toBeNull();
   });
 });
+
+describe('toTrack', () => {
+  const item = { id: 'a', uri: 'spotify:track:a', name: 'One', duration_ms: 1, artists: [{ id: 'x', name: 'X' }], album: { id: 'b', name: 'B', release_date: '1988-09-07' } };
+
+  it("keeps Spotify's explicit mark, and only then", () => {
+    expect(toTrack({ item: { ...item, explicit: true } })?.explicit).toBe(true);
+    expect(toTrack({ item: { ...item, explicit: false } })).not.toHaveProperty('explicit');
+  });
+
+  it('skips what is not a song on Spotify', () => {
+    expect(toTrack({ item: null })).toBeNull();
+    expect(toTrack({ item: { ...item, type: 'episode' } })).toBeNull();
+    expect(toTrack({ item: { ...item, is_local: true } })).toBeNull();
+  });
+});

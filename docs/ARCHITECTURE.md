@@ -54,7 +54,8 @@ From the developer policy in force for existing apps from 7 January 2027. Keep t
 - No analysing Spotify's content or feeding it to AI models. Genres come from other sources, and songs go nowhere but back to Spotify.
 - No mixing in audio or content from other music services.
 - Nothing that raises follower counts by itself. Clean up only unfollows.
-- Credit Spotify with its logo and link songs back to it. `src/app/brand/spotify.svg` is the place for the logo file from Spotify's brand page; until it is there, a text credit shows.
+- Follow the [design guidelines](https://developer.spotify.com/business/documentation/design): every song, artist and playlist links back to Spotify, names can be read in full, covers stay whole with 4-pixel corners, and explicit songs carry the mark.
+- Credit Spotify with its logo, black on light and white on dark, never inside a sentence. It shows by itself once `Full_Logo_Black_RGB.svg` and `Full_Logo_White_RGB.svg` from the "Full Logo" download on that page are in `src/app/brand/`. Until then the credit is text.
 - Don't look like Spotify.
 
 ## Storage

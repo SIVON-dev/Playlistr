@@ -97,12 +97,16 @@ class Spotify:
 
     # --- shapes, trimmed to what the Personal tier returns
 
+    @staticmethod
+    def explicit(tid):
+        return hashlib.md5(tid.encode()).digest()[0] < 40   # about one song in six
+
     def track(self, tid):
         t = self.tracks[tid]
         year = 1965 + int(hashlib.md5(t[2].encode()).hexdigest()[:4], 16) % 60
         img = [{'url': f'https://i.scdn.co/image/{t[2]}-{w}', 'width': w, 'height': w} for w in (640, 300, 64)]
         artists = [{'id': a, 'name': n, 'type': 'artist', 'uri': f'spotify:artist:{a}'} for a, n in zip(t[4], t[5])]
-        return {'type': 'track', 'id': tid, 'uri': f'spotify:track:{tid}', 'name': t[1], 'duration_ms': 200000, 'is_local': False, 'artists': artists,
+        return {'type': 'track', 'id': tid, 'uri': f'spotify:track:{tid}', 'name': t[1], 'duration_ms': 200000, 'is_local': False, 'explicit': self.explicit(tid), 'artists': artists,
                 'album': {'id': t[2], 'name': t[3], 'release_date': f'{year}-05-01', 'images': img}}
 
     def summary(self, p):

@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
+import type { Song } from '@/engine/plan';
 import type { NewSongs } from '@/sync/update';
 import type { SavedSetup } from '@/types';
 import { addFound, connect, deleteSetup, go, lookForNew, setAuto } from '../actions';
-import { count, Modal, Switch } from '../parts/bits';
+import { count, Explicit, Modal, SongLink, Switch } from '../parts/bits';
 import { useApp } from '../store';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -101,6 +102,17 @@ function Setup({ setup }: { setup: SavedSetup }) {
   );
 }
 
+const SongNames = ({ songs }: { songs: Song[] }) => (
+  <>
+    {songs.map((s, i) => (
+      <span key={s.track.id}>
+        {i ? ', ' : ''}
+        <SongLink track={s.track} /> <Explicit track={s.track} /> ({s.track.artists[0]!.name})
+      </span>
+    ))}
+  </>
+);
+
 function Found({ found }: { found: NewSongs }) {
   const total = found.placed.reduce((n, p) => n + p.songs.length, 0);
   return (
@@ -111,12 +123,14 @@ function Found({ found }: { found: NewSongs }) {
       {found.placed.map((p) => (
         <div key={p.key} class="foundrow">
           <span class="foundname">{p.name}</span>
-          <span class="dim">{p.songs.map((s) => `${s.track.name} (${s.track.artists[0]!.name})`).join(', ')}</span>
+          <span class="dim">
+            <SongNames songs={p.songs} />
+          </span>
         </div>
       ))}
       {found.homeless.length > 0 && (
         <p class="dim">
-          {count(found.homeless.length, 'song')} {found.homeless.length === 1 ? "doesn't" : "don't"} fit any of these playlists and will be skipped: {found.homeless.map((s) => `${s.track.name} (${s.track.artists[0]!.name})`).join(', ')}
+          {count(found.homeless.length, 'song')} {found.homeless.length === 1 ? "doesn't" : "don't"} fit any of these playlists and will be skipped: <SongNames songs={found.homeless} />
         </p>
       )}
       {found.gone.length > 0 && <p class="dim">You deleted {found.gone.join(', ')} on Spotify, so {found.gone.length === 1 ? 'it is' : 'they are'} left alone.</p>}
