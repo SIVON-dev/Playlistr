@@ -1215,7 +1215,10 @@ input[role='switch']:checked::after {
     height: 46px;
   }
   .row {
-    grid-template-columns: 34px 40px minmax(0, 1fr) auto;
+    grid-template-columns: 44px 40px minmax(0, 1fr) auto;
+  }
+  .pick {
+    width: 44px;
   }
   .row .album,
   .row .style {
@@ -1223,10 +1226,6 @@ input[role='switch']:checked::after {
   }
   .artistrow .album {
     display: block;
-  }
-  .btn.small,
-  .chip {
-    min-height: 40px;
   }
   .foundrow {
     grid-template-columns: 1fr;
@@ -1260,6 +1259,34 @@ input[role='switch']:checked::after {
     position: static;
   }
 }
+/* Fingers need more room than a mouse pointer: 44 pixels. */
+@media (max-width: 860px), (pointer: coarse) {
+  .btn,
+  .btn.small,
+  .chip,
+  .stepper button,
+  input[type='search'],
+  input[type='text'],
+  .name input {
+    min-height: 44px;
+  }
+  header.site nav button,
+  .stepper button,
+  .names a {
+    min-width: 44px;
+  }
+  .brand {
+    min-height: 44px;
+  }
+  .made a,
+  .names a,
+  .credit:not(.logo) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

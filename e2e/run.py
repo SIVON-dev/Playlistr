@@ -107,7 +107,10 @@ class Run:
 
     def axe(self, where):
         self.page.evaluate(AXE)
+        # What a sticky bar happens to cover at this scroll position is not a fault, so the bars join the page for the scan.
+        flat = self.page.add_style_tag(content='.bar, .stick { position: static !important }')
         r = self.page.evaluate("axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']})")
+        flat.evaluate('(e) => e.remove()')
         bad = [f"{v['id']}: {v['nodes'][0]['html'][:110]} {v['nodes'][0]['failureSummary'][:160]}" for v in r['violations']]
         note(f'accessibility scan: {where}', not bad, '; '.join(bad))
 
@@ -651,8 +654,8 @@ def small_windows_and_big_libraries(pw):
     r.press(re.compile('^Check'))
     same('so does Check', wide(), 0)
     r.page.keyboard.press('Escape')
-    small = r.page.evaluate("[...document.querySelectorAll('button, select, input[type=checkbox]')].filter(e => { const b = (e.closest('label') || e).getBoundingClientRect(); return b.width && (b.height < 24 || b.width < 24) }).map(e => e.outerHTML.slice(0, 80))")
-    note('every control is big enough to hit', not small, str(small[:3]))
+    small = r.page.evaluate("[...document.querySelectorAll('button, select, input')].filter(e => { const b = (e.closest('label:not(.search)') || e).getBoundingClientRect(); return b.width && (b.height < 44 || b.width < 44) }).map(e => e.outerHTML.slice(0, 80))")
+    note('every control is at least 44 pixels high and wide, big enough for a finger', not small, str(small[:3]))
     r.page.set_viewport_size({'width': 1000, 'height': 700})
     for _ in range(3):
         r.press('More playlists')
