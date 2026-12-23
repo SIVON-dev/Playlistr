@@ -438,8 +438,8 @@ footer.site p {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  /* Never narrower than its longest word. */
   flex: 1 1 96px;
-  min-width: 96px;
   padding: 0 3px 0 0;
   border: 0;
   border-bottom: 7px solid var(--rail);
@@ -462,8 +462,8 @@ footer.site p {
 }
 .word {
   display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+  max-width: 150px;
+  overflow-wrap: break-word;
 }
 .tabcount {
   color: var(--dim);

@@ -1,6 +1,6 @@
 """Drives the built extension in Chromium against the stand-in Spotify and presses every button.
 
-  npm run build && npm run e2e            everything (about 2 minutes); the click-through log lands in e2e/out/report.txt
+  npm run build && npm run e2e            everything (about 3 minutes); the click-through log lands in e2e/out/report.txt
   python3 e2e/run.py create follow        only the parts whose names contain one of these words
 
 Needs Python 3.10+, `pip install playwright` and `playwright install chromium`.
@@ -9,7 +9,10 @@ import collections
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import traceback
 
@@ -34,13 +37,23 @@ def part(f):
 class Run:
     """One browser with the extension, one stand-in Spotify."""
 
-    def __init__(self, pw, songs=1200, width=1280, height=860, dark=False):
+    def __init__(self, pw, songs=1200, width=1280, height=860, dark=False, loose=False):
         self.sp, self.songs = library(songs)
         self.port, self.stop = serve(self.sp)
         rules = ', '.join(f'MAP {h}:443 127.0.0.1:{self.port}' for h in HOSTS)
-        self.ctx = pw.chromium.launch_persistent_context('', channel='chromium', headless=True, viewport={'width': width, 'height': height}, color_scheme='dark' if dark else 'light',
-                                                         accept_downloads=True, permissions=['clipboard-read', 'clipboard-write'],
-                                                         args=[f'--disable-extensions-except={EXT}', f'--load-extension={EXT}', '--no-proxy-server', '--ignore-certificate-errors', f'--host-resolver-rules={rules}'])
+        args = [f'--disable-extensions-except={EXT}', f'--load-extension={EXT}', '--no-proxy-server', '--ignore-certificate-errors', f'--host-resolver-rules={rules}']
+        if loose:   # a browser of its own, which goes on when let_go() disconnects the test from it
+            self.dir = tempfile.mkdtemp()
+            self.proc = subprocess.Popen([pw.chromium.executable_path, '--headless=new', '--no-sandbox', '--no-first-run', f'--user-data-dir={self.dir}', '--remote-debugging-port=0', *args, 'about:blank'],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            door = os.path.join(self.dir, 'DevToolsActivePort')
+            while not (os.path.exists(door) and open(door).read().strip()):
+                time.sleep(0.1)
+            self.browser = pw.chromium.connect_over_cdp(f'http://127.0.0.1:{open(door).readline().strip()}')
+            self.ctx = self.browser.contexts[0]
+        else:
+            self.ctx = pw.chromium.launch_persistent_context('', channel='chromium', headless=True, viewport={'width': width, 'height': height}, color_scheme='dark' if dark else 'light',
+                                                             accept_downloads=True, permissions=['clipboard-read', 'clipboard-write'], args=args)
         self.errors = []
         self.page = self.ctx.new_page()
         self.watch(self.page)
@@ -82,6 +95,10 @@ class Run:
     def tabs(self):
         return [(t.query_selector('.tabname').inner_text().replace('\n', ' '), int(re.match(r'\d+', t.query_selector('.tabcount').inner_text()).group())) for t in self.page.query_selector_all('.bin')]
 
+    def broken_words(self):
+        """Words on the shelf's tabs that don't fit on one line."""
+        return self.page.evaluate('''[...document.querySelectorAll('.word')].filter((w) => { const r = document.createRange(); r.selectNodeContents(w); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1; }).map((w) => w.innerText)''')
+
     def title(self):
         return self.page.locator('h1').inner_text().replace('\n', ' ')
 
@@ -93,6 +110,16 @@ class Run:
         r = self.page.evaluate("axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']})")
         bad = [f"{v['id']}: {v['nodes'][0]['html'][:110]} {v['nodes'][0]['failureSummary'][:160]}" for v in r['violations']]
         note(f'accessibility scan: {where}', not bad, '; '.join(bad))
+
+    def let_go(self):
+        """Disconnects from a loose browser and leaves it running. A test that stays connected keeps the background awake."""
+        self.browser.close()
+
+    def end(self):
+        self.proc.terminate()
+        self.proc.wait(20)
+        self.stop()
+        shutil.rmtree(self.dir, ignore_errors=True)
 
     def close(self):
         note('no errors in the console', not self.errors, '; '.join(self.errors[:4]))
@@ -300,6 +327,7 @@ def changing_the_sort(pw):
     r.axe('sorted library, light')
     first = tabs()
     note('1,200 liked songs become: ' + ', '.join(f'{n} {c}' for n, c in first), sum(c for _, c in first) == 1200)
+    same('no name is broken in the middle of a word', r.broken_words(), [])
     rows = pg.locator('.row')
     note('only the rows on screen exist in the page', rows.count() < 40, str(rows.count()))
     pg.locator('.bin').nth(1).click()
@@ -518,6 +546,31 @@ def keeping_playlists_updated(pw):
 
 
 @part
+def a_long_pause_in_the_background(pw):
+    r = Run(pw, songs=300, loose=True)
+    sp = r.sp
+    r.connect()
+    r.sort_liked()
+    r.press(re.compile(r'^Create \d+ playlists'), then='on Spotify')
+    r.press('Keep updated')
+    r.page.get_by_label('Update by itself').check()
+    r.page.wait_for_timeout(300)
+    more = [s for s in r.songs if s[0] not in {t for t, _ in sp.liked}][:4]
+    sp.like([s[0] for s in more], start='2026-12-22T18:00:00Z', step=60)
+    total = lambda: sum(len(p['items']) for p in sp.playlists.values())
+    had, asked = total(), len(sp.log)
+    sp.faults.append(('GET /me/tracks', {'status': 429, 'headers': {'Retry-After': '40'}}))
+    r.page.evaluate("chrome.alarms.create('update-playlists', { when: Date.now() + 2000 })")
+    r.page.goto('about:blank')
+    r.let_go()
+    t = time.time()
+    while total() < had + 4 and time.time() - t < 75:
+        time.sleep(0.5)
+    note(f'a pause longer than a browser lets a background idle doesn\'t stop an update ({time.time() - t:.0f} s)', total() == had + 4 and time.time() - t > 38, f'{total() - had} of 4 songs added after {len(sp.log) - asked} requests')
+    r.end()
+
+
+@part
 def cleaning_up_who_you_follow(pw):
     r = Run(pw)
     sp = r.sp
@@ -578,7 +631,7 @@ def small_windows_and_big_libraries(pw):
     r.connect()
     r.sort_liked()
     wide = lambda: r.page.evaluate('Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)')
-    same('at phone width nothing sticks out sideways', wide(), 0)
+    same('at phone width nothing sticks out sideways', (wide(), r.broken_words()), (0, []))
     same('all 2,587 songs are there', sum(c for _, c in r.tabs()), 2587)
     r.axe('sorted library at phone width')
     r.page.locator('.bin').last.click()
@@ -596,7 +649,11 @@ def small_windows_and_big_libraries(pw):
     r.page.set_viewport_size({'width': 1000, 'height': 700})
     for _ in range(3):
         r.press('More playlists')
-    same('at 1,000 pixels too', wide(), 0)
+    same('at 1,000 pixels too', (wide(), r.broken_words()), (0, []))
+    name = r.page.locator('.name input')
+    name.fill('Supercalifragilisticexpialidocious songs')
+    name.press('Enter')
+    same('a very long word in a name does no harm', wide(), 0)
     r.close()
 
 

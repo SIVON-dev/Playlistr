@@ -71,6 +71,8 @@ class Spotify:
         self.log = []
         self.problems = []
         self.deny = False     # the person presses Cancel on the sign-in page
+        self.ask = False      # the sign-in page waits for a password instead of letting the person straight through
+        self.seen = []        # the questions the sign-in page was opened with
         self.not_invited = False
         self.delay = 0.0
         self.token_life = 3600
@@ -208,6 +210,7 @@ class Spotify:
     # --- sign-in
 
     def authorize(self, q):
+        self.seen.append(q)
         back = {'state': q['state']}
         if self.deny:
             return q['redirect_uri'] + '?' + urlencode({'error': 'access_denied', **back})
@@ -262,7 +265,8 @@ def serve(sp, extra=None):
                 self.send_header(k, v)
             try:
                 self.end_headers()
-                self.wfile.write(body)
+                if self.command != 'HEAD':
+                    self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError):
                 pass   # the browser hung up first
 
@@ -271,6 +275,9 @@ def serve(sp, extra=None):
             q = dict(parse_qsl(u.query))
             raw = self.rfile.read(int(self.headers.get('Content-Length') or 0))
             if host == 'accounts.spotify.com' and u.path == '/authorize':
+                # Firefox first looks, with HEAD, whether the page would let the person straight through.
+                if sp.ask or self.command == 'HEAD':
+                    return self.send(200, b'<title>Spotify</title><h1>Log in to Spotify</h1>', 'text/html')
                 return self.send(302, headers={'Location': sp.authorize(q)})
             if host == 'accounts.spotify.com' and u.path == '/api/token':
                 status, body = sp.token({k: v[0] for k, v in parse_qs(raw.decode()).items()})
@@ -291,7 +298,7 @@ def serve(sp, extra=None):
                 return self.connection.close()
             self.send(r['status'], b'' if r.get('body') is None else json.dumps(r['body']).encode(), headers=r.get('headers'))
 
-        do_GET = do_POST = do_PUT = do_DELETE = go
+        do_GET = do_HEAD = do_POST = do_PUT = do_DELETE = go
 
     d = tempfile.mkdtemp()
     subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', f'{d}/k', '-out', f'{d}/c', '-days', '2', '-subj', '/CN=spotify.test'], check=True, capture_output=True)

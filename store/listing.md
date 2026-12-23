@@ -51,3 +51,13 @@ Remote code: none. Everything the extension runs is in the package.
 - Collected: "Website content" (songs and playlists from the user's Spotify account) and "Authentication information" (the Spotify sign-in). Both stay on the user's computer and are not sent to the developer.
 - Not sold, not used for anything but sorting, not used for credit decisions.
 - Privacy policy: https://github.com/SIVON-dev/Playlistr/blob/main/PRIVACY.md
+
+Firefox reads its answers from the manifest: "authenticationInfo" and "websiteContent", because Mozilla counts everything that leaves the browser, even back to Spotify.
+
+## Notes for reviewers (all stores)
+
+Everything except connecting works without an account: press "See it with sample songs" on the first page, or "Sort songs from a file".
+
+Connecting works for Spotify accounts we have added, until Spotify opens the app to everyone. Write the email address of your Spotify test account to contact@sivoninc.com and we will add it.
+
+Firefox only: the source package is `playlistr-X-source.zip`. `npm ci && npm run build-for-amo` writes the add-on to `dist/`, file for file what was uploaded. `atlas.bin` is a data file with genres per artist.

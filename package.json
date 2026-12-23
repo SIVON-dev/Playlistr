@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "tsc --noEmit && vite build && node scripts/pack.mjs",
+    "build-for-amo": "vite build && node scripts/pack.mjs firefox",
     "check": "tsc --noEmit && vitest run",
     "test": "vitest run",
-    "e2e": "python3 e2e/run.py"
+    "e2e": "python3 e2e/run.py",
+    "e2e:firefox": "python3 e2e/firefox.py"
   },
   "devDependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",

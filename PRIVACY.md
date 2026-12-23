@@ -32,9 +32,11 @@ To delete everything, open Settings and choose Disconnect, or remove the extensi
 
 Playlistr sets no cookies and lets no one else set any through it. Spotify's sign-in page is Spotify's own and may use cookies under [Spotify's privacy policy](https://www.spotify.com/legal/privacy-policy/), where you can also manage them.
 
-## Chrome Web Store
+## Browser stores
 
 Playlistr's use of information follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+When you install it, Firefox says that Playlistr collects "authentication information" and "website content". Firefox uses that word for anything that leaves the browser. Here it means your Spotify sign-in and your songs, and they go to Spotify only.
 
 ## Questions and changes
 

@@ -31,6 +31,8 @@ run.library = popular
 
 
 def shot(r, name):
+    # No strip kept free for a scrollbar that isn't in the picture, and no half line of text at the bottom edge.
+    r.page.add_style_tag(content='html { scrollbar-gutter: auto !important } ' + ('' if r.page.evaluate("(() => { const f = document.querySelector('footer')?.getBoundingClientRect(); return !f || f.bottom <= innerHeight || f.top >= innerHeight })()") else 'footer { visibility: hidden }'))
     r.page.wait_for_timeout(500)
     r.page.screenshot(path=os.path.join(OUT, name + '.png'))
 

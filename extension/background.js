@@ -46,6 +46,18 @@ async function updateAll() {
 		} : s));
 	}
 }
+/**
+* Browsers put the background to sleep after 30 seconds without a call to them, and Spotify can ask for a longer pause.
+* An update that falls asleep isn't lost, the next one picks it up, but that is six hours later.
+*/
+async function stayAwake(work) {
+	const beat = setInterval(() => void chrome.runtime.getPlatformInfo(), 2e4);
+	try {
+		await work;
+	} finally {
+		clearInterval(beat);
+	}
+}
 chrome.action.onClicked.addListener(() => void openApp());
 chrome.runtime.onInstalled.addListener(({ reason }) => {
 	chrome.alarms.create(ALARM, {
@@ -59,9 +71,7 @@ chrome.runtime.onStartup.addListener(() => void chrome.alarms.create(ALARM, {
 	delayInMinutes: 5,
 	periodInMinutes: 360
 }));
-chrome.alarms.onAlarm.addListener((a) => {
-	if (a.name === ALARM) updateAll();
-});
+chrome.alarms.onAlarm.addListener((a) => a.name === ALARM ? stayAwake(updateAll()) : void 0);
 /** 0.x kept song caches, jobs and sign-ins under other names. None of it is used any more, so none of it is kept. */
 async function forgetOldVersions() {
 	const known = /* @__PURE__ */ new Set([

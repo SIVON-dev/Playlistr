@@ -3,9 +3,12 @@
  *   extension/                       load unpacked in Chrome (keeps the fixed extension ID)
  *   packages/playlistr-X-chrome.zip  Chrome Web Store and Edge Add-ons
  *   packages/playlistr-X-firefox.zip Firefox Add-ons
+ *   packages/playlistr-X-source.zip  the source, which Firefox Add-ons asks for next to it
+ *
+ * `npm run build-for-amo` only turns dist/ into the Firefox version. Mozilla runs it to check an upload against the source.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -32,10 +35,25 @@ const chrome = { ...base, minimum_chrome_version: '120', background: { service_w
 const firefox = {
   ...base,
   background: { scripts: ['background.js'], type: 'module' },
-  browser_specific_settings: { gecko: { id: 'playlistr@sivoninc.com', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } } },
+  browser_specific_settings: {
+    gecko: {
+      id: 'playlistr@sivoninc.com',
+      strict_min_version: '140.0',
+      // Mozilla counts everything that leaves the browser as collected. Here that is the Spotify sign-in and the songs, and they only go to Spotify.
+      data_collection_permissions: { required: ['authenticationInfo', 'websiteContent'] },
+    },
+  },
 };
 
 const json = (o) => `${JSON.stringify(o, null, 2)}\n`;
+if (base.description.length > 132) throw new Error('The store cuts descriptions at 132 characters');
+
+if (process.argv[2] === 'firefox') {
+  writeFileSync(`${root}/dist/manifest.json`, json(firefox));
+  console.log(`Playlistr ${version} for Firefox is in dist/`);
+  process.exit();
+}
+
 const lay = (dir, manifest) => {
   rmSync(dir, { recursive: true, force: true });
   cpSync(`${root}/dist`, dir, { recursive: true });
@@ -50,5 +68,10 @@ for (const [name, manifest] of [['chrome', chrome], ['firefox', firefox]]) {
   lay(dir, manifest);
   execFileSync('zip', ['-q', '-r', '-X', `../playlistr-${version}-${name}.zip`, '.'], { cwd: dir });
 }
-if (base.description.length > 132) throw new Error('The store cuts descriptions at 132 characters');
+if (existsSync(`${root}/.git`)) {
+  // Without the built Chrome version, so nobody mistakes that for the result of the build.
+  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0');
+  const source = files.filter((f) => f && existsSync(`${root}/${f}`) && !f.startsWith('extension/') && !/^store\/.*\.png$/.test(f));
+  execFileSync('zip', ['-q', '-X', '-@', `packages/playlistr-${version}-source.zip`], { cwd: root, input: source.join('\n') });
+}
 console.log(`Playlistr ${version}: extension/ and packages/ are ready`);

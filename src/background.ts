@@ -39,6 +39,19 @@ async function updateAll(): Promise<void> {
   }
 }
 
+/**
+ * Browsers put the background to sleep after 30 seconds without a call to them, and Spotify can ask for a longer pause.
+ * An update that falls asleep isn't lost, the next one picks it up, but that is six hours later.
+ */
+async function stayAwake(work: Promise<void>): Promise<void> {
+  const beat = setInterval(() => void chrome.runtime.getPlatformInfo(), 20_000);
+  try {
+    await work;
+  } finally {
+    clearInterval(beat);
+  }
+}
+
 chrome.action.onClicked.addListener(() => void openApp());
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   void chrome.alarms.create(ALARM, { delayInMinutes: 5, periodInMinutes: 360 });
@@ -46,9 +59,8 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'update') void forgetOldVersions();
 });
 chrome.runtime.onStartup.addListener(() => void chrome.alarms.create(ALARM, { delayInMinutes: 5, periodInMinutes: 360 }));
-chrome.alarms.onAlarm.addListener((a) => {
-  if (a.name === ALARM) void updateAll();
-});
+// Firefox also stays awake for as long as a promise returned here runs.
+chrome.alarms.onAlarm.addListener((a) => (a.name === ALARM ? stayAwake(updateAll()) : undefined));
 
 /** 0.x kept song caches, jobs and sign-ins under other names. None of it is used any more, so none of it is kept. */
 async function forgetOldVersions(): Promise<void> {

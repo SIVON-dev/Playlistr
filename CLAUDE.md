@@ -13,7 +13,7 @@ Browser extension (Manifest V3, version 1.0) that sorts Spotify Liked Songs or a
 ## Commands
 
 - `npm run build` type-checks, builds, and writes `extension/` and `packages/`
-- `npm test` unit tests, `npm run e2e` the click-through in Chromium against a stand-in Spotify
+- `npm test` unit tests, `npm run e2e` the click-through in Chromium against a stand-in Spotify, `FIREFOX=/path/to/firefox npm run e2e:firefox` the same in Firefox
 - Try it: `chrome://extensions`, Developer mode, Load unpacked, choose `extension/`. Reload it there after each build.
 
 ## Style

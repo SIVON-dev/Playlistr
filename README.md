@@ -31,14 +31,17 @@ Checked in December 2026 on 154,522 songs from 1,242 people whose listening was 
 
 ## Work on it
 
-Needs Node 22 or later.
+Needs Node 22 or later. Built and tested on Ubuntu 24.04 with Node 22.24 and npm 10.9.
 
 ```
-npm install
-npm run build     type-check, build, and write extension/ and the store packages in packages/
-npm test          unit tests
-npm run e2e       the built extension in Chromium against a stand-in Spotify (Python, pip install playwright)
+npm ci
+npm run build         type-check, build, and write extension/ and the store packages in packages/
+npm test              unit tests
+npm run e2e           the built extension in Chromium against a stand-in Spotify (Python, pip install playwright)
+npm run e2e:firefox   the same for Firefox: set FIREFOX to its program (Python, pip install marionette_driver)
 ```
+
+**Reviewing the Firefox version?** `npm ci && npm run build-for-amo` writes it to `dist/`, file for file what was uploaded. Node 24 with npm 11 gives the same result. The code isn't minified. `public/atlas.bin` is data, not code: the genre table, read by `src/atlas/atlas.ts`.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how it fits together, and [atlas/README.md](atlas/README.md) how the genre table is made.
 
