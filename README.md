@@ -31,7 +31,7 @@ Checked in December 2026 on 154,522 songs from 1,242 people whose listening was 
 
 ## Work on it
 
-Needs Node 22 or later. Built and tested on Ubuntu 24.04 with Node 22.24 and npm 10.9.
+Needs Node 22.2 or later. Built and tested on Ubuntu 24.04 with Node 22.24 and npm 10.9; Windows 11 with Node 26 gives the same files.
 
 ```
 npm ci

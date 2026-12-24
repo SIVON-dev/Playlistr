@@ -20,6 +20,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from spotify import library, serve
 
+sys.stdout.reconfigure(encoding='utf-8')   # playlist names have emoji, which a Windows console can't take by default
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXT = os.path.join(HERE, '..', 'extension')
 OUT = os.path.join(HERE, 'out')

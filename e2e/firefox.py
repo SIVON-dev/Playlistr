@@ -29,6 +29,7 @@ from marionette_driver.marionette import ActionSequence, Marionette
 
 import spotify
 
+sys.stdout.reconfigure(encoding='utf-8')   # playlist names have emoji, which a Windows console can't take by default
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 ADDON = 'playlistr@sivoninc.com'

@@ -9,7 +9,9 @@
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { zip } from './zip.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { version } = JSON.parse(readFileSync(`${root}/package.json`, 'utf8'));
@@ -66,12 +68,13 @@ for (const old of readdirSync(`${root}/packages`)) if (old.endsWith('.zip')) rmS
 for (const [name, manifest] of [['chrome', chrome], ['firefox', firefox]]) {
   const dir = `${root}/packages/${name}`;
   lay(dir, manifest);
-  execFileSync('zip', ['-q', '-r', '-X', `../playlistr-${version}-${name}.zip`, '.'], { cwd: dir });
+  const inside = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
+  zip(`${root}/packages/playlistr-${version}-${name}.zip`, dir, inside.map((f) => relative(dir, join(f.parentPath, f.name)).replaceAll('\\', '/')));
 }
 if (existsSync(`${root}/.git`)) {
   // Without the built Chrome version, so nobody mistakes that for the result of the build.
   const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0');
   const source = files.filter((f) => f && existsSync(`${root}/${f}`) && !f.startsWith('extension/') && !/^store\/.*\.png$/.test(f));
-  execFileSync('zip', ['-q', '-X', '-@', `packages/playlistr-${version}-source.zip`], { cwd: root, input: source.join('\n') });
+  zip(`${root}/packages/playlistr-${version}-source.zip`, root, source);
 }
 console.log(`Playlistr ${version}: extension/ and packages/ are ready`);
